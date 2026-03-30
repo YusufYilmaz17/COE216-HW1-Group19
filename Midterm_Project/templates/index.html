@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speech Analysis & Gender Classification</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-background"></div>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <main class="container">
+        <header>
+            <h1>Speech Analysis <span>&</span> Gender Classification</h1>
+            <p>Signal processing and voice characteristic detection dashboard.</p>
+        </header>
+
+        <div class="dashboard-grid">
+            <!-- Left Panel: Input -->
+            <section class="panel input-section glass-panel">
+                <h2>Analyze Audio</h2>
+                <div class="upload-area" id="drop-zone">
+                    <input type="file" id="audio-file" accept=".wav" hidden />
+                    <label for="audio-file" class="upload-label">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        <span>Drag & Drop a .wav file or <span class="highlight">Browse</span></span>
+                    </label>
+                </div>
+                
+                <div id="selected-file-name" class="file-name-display hidden"></div>
+
+                <button id="analyze-btn" class="primary-btn pulse-hover" disabled>Run Real-time Prediction</button>
+            </section>
+
+            <!-- Right Panel: Output -->
+            <section class="panel output-section glass-panel">
+                <h2>Analysis Results</h2>
+                
+                <div id="loading-spinner" class="spinner-container hidden">
+                    <div class="spinner"></div>
+                    <p>Processing signal...</p>
+                </div>
+
+                <div id="results-content" class="results-grid hidden">
+                    <div class="metric-card main-prediction">
+                        <h3>Predicted Class</h3>
+                        <div id="res-gender" class="metric-value capitalize">--</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Average F0</h3>
+                        <div id="res-f0" class="metric-value">-- <span>Hz</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>F0 Std Dev</h3>
+                        <div id="res-f0-std" class="metric-value">-- <span>Hz</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Dominant Harmonic (FFT)</h3>
+                        <div id="res-fft" class="metric-value">-- <span>Hz</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Average ZCR</h3>
+                        <div id="res-zcr" class="metric-value">-- <span>cps</span></div>
+                    </div>
+                </div>
+
+                <div id="plot-container" class="plot-container hidden">
+                    <h3>Autocorrelation vs FFT Spectrum</h3>
+                    <img id="res-plot" src="" alt="Signal Analysis Plot" />
+                </div>
+            </section>
+
+            <!-- Full Width Panel: Global Statistics -->
+            <section class="panel metrics-section glass-panel full-width">
+                <div class="metrics-header">
+                    <h2>Global Statistics</h2>
+                    
+                    <button id="fetch-metrics-btn" class="primary-action-btn">
+                        🚀 Run Dataset Accuracy Analysis
+                    </button>
+                </div>
+                
+                <div id="metrics-loading" class="spinner-container hidden">
+                    <div class="spinner large-spinner"></div>
+                    <p class="pulsing-text">Analysing Dataset... this might take 60+ seconds (Calculating F0, ZCR, and RMS for 600+ waveforms)</p>
+                </div>
+
+                <div id="metrics-content" class="hidden">
+                    
+                    <div class="hero-accuracy-container">
+                        <h3>Overall Accuracy</h3>
+                        <div id="overall-acc" class="hero-accuracy-value">--%</div>
+                        <p id="total-processed-files" class="subtitle">0 files globally processed from metadata</p>
+                    </div>
+
+                    <div class="tables-grid">
+                        <div class="table-container global-stats-table">
+                            <h3>Class Statistics</h3>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Class</th>
+                                        <th>Sample Count</th>
+                                        <th>Mean F0 (Hz)</th>
+                                        <th>F0 Standard Deviation (Hz)</th>
+                                        <th>Success Rate (%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="stats-body">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="table-container confusion-matrix-table">
+                            <h3>Confusion Matrix (Actual vs Predicted)</h3>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>True \ Pred</th>
+                                        <th>Male</th>
+                                        <th>Woman</th>
+                                        <th>Child</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="confusion-body">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="/static/js/script.js"></script>
+</body>
+</html>
